@@ -14,6 +14,7 @@ import { LocationFields } from "@/components/location-fields";
 import { Button } from "@/components/ui/button";
 import { getApiError, services } from "@/lib/api";
 import { bloodGroups } from "@/lib/types";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter at least 2 characters.").max(80),
@@ -45,8 +46,8 @@ export default function RegisterPage() {
 
   function chooseAvatar(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] ?? null;
-    if (file && (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
-      setError("Choose an image no larger than 5 MB.");
+    if (file && (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024)) {
+      setError("Choose a JPG, PNG, or WebP image no larger than 5 MB.");
       event.target.value = "";
       return;
     }
@@ -59,8 +60,12 @@ export default function RegisterPage() {
 
   const onSubmit = handleSubmit(async (values) => {
     setError("");
+    if (!avatarFile) {
+      setError("Choose a profile image to create your account.");
+      return;
+    }
     try {
-      const avatarUrl = avatarFile ? await services.uploadAvatar(avatarFile) : undefined;
+      const avatarUrl = await services.uploadAvatar(avatarFile);
       await createAccount({
         name: values.name,
         email: values.email,
@@ -85,12 +90,16 @@ export default function RegisterPage() {
         <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-rose-800">Join your community</p>
         <h1 className="mt-2 text-3xl font-semibold">Create your donor account</h1>
         <p className="mt-2 text-sm text-slate-600">New accounts join as active donors. Your role and account status are assigned securely.</p>
-        <form onSubmit={onSubmit} className="mt-7 grid gap-5 sm:grid-cols-2">
-          <label className="grid gap-2 text-sm font-medium text-slate-700 sm:col-span-2">Profile image (optional)
+        <div className="mt-7">
+          <GoogleSignInButton />
+          <div className="my-5 flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-slate-200" />or register with email<span className="h-px flex-1 bg-slate-200" /></div>
+        </div>
+        <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
+          <label className="grid gap-2 text-sm font-medium text-slate-700 sm:col-span-2">Profile image
             <span className="flex items-center gap-4 rounded-xl border border-dashed border-slate-300 p-4">
               {avatarPreview ? <Image src={avatarPreview} alt="Selected profile preview" width={56} height={56} unoptimized className="h-14 w-14 rounded-full object-cover" /> : <ImagePlus className="h-8 w-8 text-slate-400" />}
               <span className="text-xs font-normal text-slate-500">JPG, PNG or WebP, up to 5 MB</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseAvatar} className="ml-auto max-w-44 text-xs" aria-label="Upload profile image" />
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseAvatar} className="ml-auto max-w-44 text-xs" aria-label="Upload profile image" required />
             </span>
           </label>
           <Field label="Full name" error={errors.name?.message}><input autoComplete="name" className="form-input" {...register("name")} /></Field>

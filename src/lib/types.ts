@@ -60,4 +60,13 @@ export interface DashboardStats {
   totalDonors: number;
   totalFunding: number;
   totalRequests: number;
+  pendingRequests: number;
+  completedDonations: number;
+  recentRequests: Array<{
+    id: string;
+    recipientName: string;
+    requesterName: string;
+    status: RequestStatus;
+    updatedAt: string;
+  }>;
 }

@@ -8,6 +8,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth-provider";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
+import { getApiError } from "@/lib/api";
 
 const schema = z.object({ email: z.email(), password: z.string().min(1, "Enter your password.") });
 type FormValues = z.infer<typeof schema>;
@@ -22,9 +24,9 @@ export default function LoginPage() {
     try {
       await login(values);
       const returnTo = new URLSearchParams(window.location.search).get("returnTo");
-      router.replace(returnTo?.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/dashboard");
+      router.replace(returnTo?.startsWith("/") && !returnTo.startsWith("//") && !returnTo.includes("\\") ? returnTo : "/dashboard");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not sign in. Please try again.");
+      setError(getApiError(reason));
     }
   });
 
@@ -34,7 +36,11 @@ export default function LoginPage() {
         <Link href="/" className="text-sm font-semibold text-rose-800">← LifeDrop home</Link>
         <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-rose-800">Welcome back</p>
         <h1 className="mt-2 text-3xl font-semibold">Sign in to LifeDrop</h1>
-        <form onSubmit={onSubmit} className="mt-7 grid gap-5">
+        <div className="mt-7">
+          <GoogleSignInButton />
+          <div className="my-5 flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-slate-200" />or continue with email<span className="h-px flex-1 bg-slate-200" /></div>
+        </div>
+        <form onSubmit={onSubmit} className="grid gap-5">
           <label className="grid gap-2 text-sm font-medium text-slate-700">Email
             <input type="email" autoComplete="email" className="form-input" aria-invalid={Boolean(errors.email)} {...register("email")} />
             {errors.email && <span className="text-xs font-normal text-rose-800">{errors.email.message}</span>}

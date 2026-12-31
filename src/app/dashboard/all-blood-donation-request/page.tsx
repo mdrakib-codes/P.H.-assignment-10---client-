@@ -16,6 +16,7 @@ export default function AllBloodDonationRequestsPage() {
   const { user } = useAuth();
   const [requests, setRequests] = useState<DonationRequest[]>([]);
   const [filter, setFilter] = useState<RequestFilter>("all");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
@@ -67,12 +68,25 @@ export default function AllBloodDonationRequestsPage() {
     }
   }
 
-  const visible = filter === "all" ? requests : requests.filter((request) => request.status === filter);
+  const visible = requests.filter((request) => {
+    const matchesStatus = filter === "all" || request.status === filter;
+    const query = search.trim().toLocaleLowerCase();
+    const matchesSearch = !query || [
+      request.recipientName,
+      request.requesterName,
+      request.recipientDistrict,
+      request.recipientUpazila,
+    ].some((value) => value.toLocaleLowerCase().includes(query));
+    return matchesStatus && matchesSearch;
+  });
 
   return <AuthGuard roles={["admin", "volunteer"]}><section>
     <PageHeading eyebrow={user?.role === "admin" ? "Administration" : "Volunteer workspace"} title="All blood donation requests" description={user?.role === "admin" ? "Review and manage requests across LifeDrop." : "Review requests and update their donation status."} />
     {error && <div className="mb-5"><ErrorNotice>{error}</ErrorNotice></div>}
-    <div className="mb-4 flex items-center gap-3"><label htmlFor="request-status" className="text-sm font-medium">Status</label><select id="request-status" className="form-input h-10 w-auto min-w-40" value={filter} onChange={(event) => setFilter(event.target.value as RequestFilter)}><option value="all">All statuses</option><option value="pending">Pending</option><option value="inprogress">In progress</option><option value="done">Done</option><option value="canceled">Canceled</option></select></div>
+    <div className="mb-4 grid gap-3 sm:grid-cols-2">
+      <label htmlFor="request-search" className="grid gap-1 text-sm font-medium">Search requests<input id="request-search" className="form-input h-10" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Recipient, requester, or location" /></label>
+      <label htmlFor="request-status" className="grid gap-1 text-sm font-medium">Status<select id="request-status" className="form-input h-10" value={filter} onChange={(event) => setFilter(event.target.value as RequestFilter)}><option value="all">All statuses</option><option value="pending">Pending</option><option value="inprogress">In progress</option><option value="done">Done</option><option value="canceled">Canceled</option></select></label>
+    </div>
     {loading ? <p className="text-sm text-slate-500">Loading requests…</p> : visible.length === 0 ? <EmptyState title="No requests found" detail="There are no requests matching this status." /> : <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
       <table className="w-full min-w-[880px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Recipient</th><th className="px-4 py-3">Requester</th><th className="px-4 py-3">Location</th><th className="px-4 py-3">Blood</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{visible.map((request) => <tr key={request.id}>
         <td className="px-4 py-4 font-semibold">{request.recipientName}</td><td className="px-4 py-4 text-slate-600">{request.requesterName}</td><td className="px-4 py-4 text-slate-600">{request.recipientUpazila}, {request.recipientDistrict}</td><td className="px-4 py-4 font-semibold text-rose-900">{request.bloodGroup}</td><td className="px-4 py-4"><StatusBadge status={request.status} /></td>

@@ -30,6 +30,27 @@ export const services = {
     const { data } = await api.post<{ user: User }>("/auth/login", input);
     return data.user;
   },
+  async startGoogleLogin() {
+    const { data } = await api.post<{ url: string }>("/auth/google/start");
+    return data.url;
+  },
+  async exchangeGoogleSession() {
+    const { data } = await api.post<
+      | { needsProfile: true; profile: { name: string; email: string } }
+      | { needsProfile: false; user: User }
+    >("/auth/google/exchange");
+    return data;
+  },
+  async completeGoogleProfile(input: {
+    name: string;
+    bloodGroup: string;
+    district: string;
+    upazila: string;
+    avatarUrl: string;
+  }) {
+    const { data } = await api.post<{ user: User }>("/auth/google/complete", input);
+    return data.user;
+  },
   async register(input: {
     name: string;
     email: string;
@@ -37,7 +58,7 @@ export const services = {
     bloodGroup: string;
     district: string;
     upazila: string;
-    avatarUrl?: string;
+    avatarUrl: string;
   }) {
     const { data } = await api.post<{ user: User }>("/auth/register", input);
     return data.user;

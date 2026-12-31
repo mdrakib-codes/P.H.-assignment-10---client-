@@ -58,8 +58,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout() {
-    await services.logout();
-    setUser(null);
+    try {
+      await services.logout();
+    } finally {
+      setUser(null);
+    }
   }
 
   useEffect(() => {

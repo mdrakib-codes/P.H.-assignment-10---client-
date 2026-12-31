@@ -6,12 +6,15 @@ LifeDrop is a Bangladesh-focused blood-donation platform built with Next.js App 
 
 - Browse pending blood requests and search active donors by blood group, district, and upazila.
 - Register and sign in as a donor; manage a profile and donation requests.
+- Continue with Google, then complete the required donor profile before accessing the application.
 - Role-aware donor, volunteer, and administrator dashboards.
 - Follow request status through pending, in progress, done, and canceled.
-- View community funding, use Stripe Checkout when configured, and ask the donation FAQ/chatbot.
+- View funding history inside the authenticated dashboard, use Stripe Checkout when configured, and ask the donation FAQ/chatbot.
 - Responsive public pages, dashboard navigation, and protected client-side routes.
 
-Authentication is stored in a server-issued HttpOnly cookie. The client does not persist JWTs in local storage. API authorization is always enforced by the server; client route guards are only a user-experience layer.
+Authentication uses server-issued HttpOnly cookies. The client does not persist session tokens in local storage. API authorization is always enforced by the server; client route guards are only a user-experience layer.
+
+Google sign-in is configured on the server using `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The OAuth callback returns to `/auth/google/callback`; first-time users complete their donor details and upload a profile image through the existing ImgBB integration before the server issues the LifeDrop session.
 
 ## Run locally
 
@@ -21,7 +24,12 @@ Authentication is stored in a server-issued HttpOnly cookie. The client does not
 4. Run `npm install`, then `npm run dev`.
 5. Open <http://localhost:3000>.
 
-The API must allow the client origin through `CLIENT_URL` or `CLIENT_ORIGINS`. Optional contact links use `NEXT_PUBLIC_CONTACT_EMAIL` and `NEXT_PUBLIC_CONTACT_PHONE`; no server credentials belong in client variables.
+The API must allow the client origin through `CLIENT_URL` or `CLIENT_ORIGINS`. Avatar hosting requires the server-side `IMGBB_API_KEY`; payment processing requires server-side Stripe credentials. Optional contact links use `NEXT_PUBLIC_CONTACT_EMAIL` and `NEXT_PUBLIC_CONTACT_PHONE`; no server credentials belong in client variables.
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | Browser-visible API base URL, such as `http://localhost:4000/api`; never put secrets here. |
+| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE` | Optional public contact details. |
 
 ## Location data
 

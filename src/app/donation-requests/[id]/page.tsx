@@ -59,7 +59,7 @@ function DonationRequestDetails() {
               <Detail label="Location" value={`${request.recipientUpazila}, ${request.recipientDistrict}`} icon={<MapPin className="h-4 w-4" />} />
               <Detail label="Hospital" value={request.hospital} icon={<MapPin className="h-4 w-4" />} />
               <Detail label="Address" value={request.address} icon={<MapPin className="h-4 w-4" />} />
-              <Detail label="Donation date and time" value={`${new Date(request.donationDate).toLocaleDateString()} · ${request.donationTime}`} icon={<CalendarDays className="h-4 w-4" />} />
+              <Detail label="Donation date and time" value={`${new Date(`${request.donationDate}T00:00:00`).toLocaleDateString()} · ${request.donationTime}`} icon={<CalendarDays className="h-4 w-4" />} />
               <Detail label="Requested by" value={request.requesterName} icon={<UserRound className="h-4 w-4" />} />
               <Detail label="Donor" value={request.donorName ?? "Waiting for a donor"} icon={<UserRound className="h-4 w-4" />} />
             </div>
